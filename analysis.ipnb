@@ -1,0 +1,50 @@
+# =====================
+# CORD-19 Data Analysis
+# =====================
+
+# Import libraries
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+from wordcloud import WordCloud
+
+# Load dataset
+df = pd.read_csv("metadata.csv")
+
+# Basic exploration
+print(df.shape)
+print(df.info())
+print(df.isnull().sum())
+
+# Convert publication date to datetime
+df['publish_time'] = pd.to_datetime(df['publish_time'], errors='coerce')
+df['year'] = df['publish_time'].dt.year
+
+# Example: Count papers by year
+year_counts = df['year'].value_counts().sort_index()
+plt.figure(figsize=(8,5))
+sns.barplot(x=year_counts.index, y=year_counts.values, palette="viridis")
+plt.title("Publications by Year")
+plt.xlabel("Year")
+plt.ylabel("Number of Papers")
+plt.show()
+
+# Example: Top journals
+top_journals = df['journal'].value_counts().head(10)
+plt.figure(figsize=(8,5))
+sns.barplot(y=top_journals.index, x=top_journals.values, palette="magma")
+plt.title("Top 10 Journals Publishing COVID-19 Research")
+plt.xlabel("Number of Papers")
+plt.ylabel("Journal")
+plt.show()
+
+# Word cloud of paper titles
+titles_text = " ".join(df['title'].dropna().tolist())
+wordcloud = WordCloud(width=800, height=400, background_color='white').generate(titles_text)
+
+plt.figure(figsize=(15,7))
+plt.imshow(wordcloud, interpolation='bilinear')
+plt.axis('off')
+plt.title("Word Cloud of Paper Titles")
+plt.show()
